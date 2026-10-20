@@ -1319,6 +1319,34 @@
 
     let currentDeposit = initialDeposit;
 
+    // Respaldo de captura de lead: Asegura que GoHighLevel tenga el registro inmediatamente
+    if (leadData.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadData.email)) {
+      const syncKey = 'benjamin_ghl_synced_' + leadData.email;
+      if (!sessionStorage.getItem(syncKey)) {
+        sessionStorage.setItem(syncKey, 'true');
+        fetch('/api/submit-contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            firstName: leadData.name,
+            email: leadData.email,
+            phone: leadData.phone,
+            locationId: 'pWmoIvATwHwAM1vn0m0x',
+            source: `Landing Form -> Checkout [$${currentDeposit}] — ${leadData.option}`,
+            tags: [
+              'terapia grupal',
+              'Sound Therapy',
+              'Landing Page',
+              leadData.option,
+              `abono:$${currentDeposit}`,
+              'lead_capturado'
+            ]
+          })
+        }).catch(e => console.warn('Sync fallback warning:', e));
+      }
+    }
+
     // DOM Binding
     const dispName   = document.getElementById('disp-name');
     const dispEmail  = document.getElementById('disp-email');
@@ -1522,12 +1550,13 @@
     }
 
     // =============================================
-    // STRIPE ELEMENTS INTEGRATION
-    // =============================================
-    // =============================================
     // STRIPE ELEMENTS INTEGRATION (PURE LIVE)
     // =============================================
     const STRIPE_PK = window.STRIPE_PUBLISHABLE_KEY || 'pk_live_51UEkJnKHudjj6mMvAPVzBokwSihk7lvk88EEWtgsl6bGYlAwMEpJPng45ONiuTJkaRcgJSYjsoLRZn2ttiPhX3YL00FD0qNmm7';
+
+    try {
+      sessionStorage.removeItem('benjamin_test_mode');
+    } catch(e) {}
 
     let stripe = null;
     let elements = null;
@@ -1567,7 +1596,7 @@
 
         cardElement = elements.create('card', {
           style: cardStyle,
-          hidePostalCode: false
+          hidePostalCode: true
         });
 
         cardElement.mount('#stripe-card-element');
@@ -1633,17 +1662,21 @@
         });
 
         const intentData = await res.json();
-        if (intentData.error && !intentData.configNeeded) {
-          throw new Error(intentData.error);
+        if (!res.ok || (intentData.error && !intentData.configNeeded)) {
+          throw new Error(intentData.error || 'Error al conectar con el servidor de pago.');
+        }
+
+        if (!intentData.clientSecret) {
+          throw new Error('No se pudo inicializar la orden de pago. Por favor intenta de nuevo.');
         }
 
         // 2. Confirm card payment with Stripe
-        if (intentData.clientSecret && stripe && cardElement) {
+        if (stripe && cardElement) {
           const result = await stripe.confirmCardPayment(intentData.clientSecret, {
             payment_method: {
               card: cardElement,
               billing_details: {
-                name: leadData.name,
+                name: leadData.name || 'Cliente',
                 email: leadData.email,
                 phone: leadData.phone
               }
@@ -1653,6 +1686,8 @@
           if (result.error) {
             throw new Error(result.error.message);
           }
+        } else {
+          throw new Error('El campo de tarjeta no se inicializó correctamente. Por favor recarga la página.');
         }
 
         // 3. Sync to GoHighLevel as paid contact with specific deposit tags
@@ -1671,6 +1706,7 @@
         fetch('/api/submit-contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
           body: JSON.stringify({
             firstName: leadData.name,
             email: leadData.email,

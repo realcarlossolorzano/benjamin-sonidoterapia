@@ -378,6 +378,7 @@ if (phoneInputField && typeof window.intlTelInput !== 'undefined') {
 // =============================================
 
 const SUBMIT_CONTACT_URL = '/api/submit-contact';
+const GHL_LOCATION_ID = 'pWmoIvATwHwAM1vn0m0x';
 
 const form = document.getElementById('ghl-form');
 const submitBtn = document.getElementById('submit-btn');
@@ -530,29 +531,27 @@ if (form) {
       }
     };
 
-    // Send API request in background to secure serverless endpoint
+    // Send API request in background with keepalive (resilient against tab closing / page navigation)
     const apiPromise = fetch(SUBMIT_CONTACT_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
+      keepalive: true,
       body: JSON.stringify(payload)
-    }).then(res => {
+    }).then(async res => {
       if (!res.ok) {
-        res.json().then(data => console.warn(`GHL API warning ${res.status}:`, data)).catch(() => {});
+        const errData = await res.json().catch(() => ({}));
+        console.warn(`GHL API warning ${res.status}:`, errData);
       }
+      return res;
     }).catch(err => {
       console.error('Error al enviar contacto:', err);
     });
 
-    // Soft fade-out at 1.8s
-    setTimeout(() => {
-      document.body.style.transition = 'opacity 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
-      document.body.style.opacity = '0';
-    }, 1800);
-
     // Almacenar datos del lead para precargar el checkout en la página de gracias
     try {
+      sessionStorage.removeItem('benjamin_test_mode');
       sessionStorage.setItem('benjamin_lead', JSON.stringify({
         name: name,
         email: email,
@@ -560,9 +559,10 @@ if (form) {
         option: selectedOption,
         deposit: selectedDeposit
       }));
+      sessionStorage.setItem('benjamin_lead_synced_' + email, 'true');
     } catch(e) {}
 
-    // Esperar respuesta o fallback a los 2.2s para una transición fluida a la página de gracias
+    // Parámetros para la página de gracias
     const redirectParams = new URLSearchParams({
       name: name,
       email: email,
@@ -571,14 +571,21 @@ if (form) {
       deposit: depositNumeric
     });
 
+    // Iniciar transición visual suave
+    setTimeout(() => {
+      document.body.style.transition = 'opacity 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+      document.body.style.opacity = '0';
+    }, 1200);
+
+    // Esperar respuesta de la API o timeout de seguridad de 1.8s
     await Promise.race([
       apiPromise,
-      new Promise(resolve => setTimeout(resolve, 2000))
+      new Promise(resolve => setTimeout(resolve, 1800))
     ]);
 
     setTimeout(() => {
       window.location.href = `gracias?${redirectParams.toString()}`;
-    }, 400);
+    }, 200);
   });
 }
 

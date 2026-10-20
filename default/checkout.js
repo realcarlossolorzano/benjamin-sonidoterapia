@@ -365,6 +365,7 @@ if (phoneInputField && typeof window.intlTelInput !== 'undefined') {
 
 // Endpoint serverless seguro (protege el token de GHL en Vercel)
 const SUBMIT_CONTACT_URL = '/api/submit-contact';
+const GHL_LOCATION_ID = 'pWmoIvATwHwAM1vn0m0x';
 
 // Stripe Publishable Key dinámico (Producción o Test)
 const STRIPE_PK = window.STRIPE_PUBLISHABLE_KEY || 'pk_live_51UEkJnKHudjj6mMvAPVzBokwSihk7lvk88EEWtgsl6bGYlAwMEpJPng45ONiuTJkaRcgJSYjsoLRZn2ttiPhX3YL00FD0qNmm7';
@@ -411,7 +412,7 @@ function initStripeElements() {
     cardElement = elements.create('card', {
       style: style,
       iconStyle: 'solid',
-      hidePostalCode: false
+      hidePostalCode: true
     });
 
     const cardContainer = document.getElementById('stripe-card-element');
