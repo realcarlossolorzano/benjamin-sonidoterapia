@@ -1076,6 +1076,108 @@ nav.scrolled {
 }
 
 /* =============================================
+   TESTIMONIOS EN TEXTO (RESEÑAS DE ASISTENTES)
+   ============================================= */
+
+.testimonios-text-section {
+  margin-top: 60px;
+  padding-top: 48px;
+  border-top: 1px solid rgba(168, 188, 175, 0.12);
+}
+
+.testimonios-text-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.sub-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.testimonios-text-title {
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  font-weight: 400;
+  color: var(--cream);
+  letter-spacing: -0.01em;
+}
+
+.testimonios-text-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .testimonios-text-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .testimonios-text-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.testimonio-text-card {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.testimonio-text-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hover);
+}
+
+.testimonio-stars {
+  color: #FCD299;
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.testimonio-quote {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: #DDE5E0;
+  font-style: italic;
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+
+.testimonio-author {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(168, 188, 175, 0.1);
+  padding-top: 12px;
+}
+
+.author-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.author-tag {
+  font-size: 0.70rem;
+  color: var(--sage);
+  margin-top: 2px;
+}
+
+/* =============================================
    PRICING
    ============================================= */
 
@@ -1913,6 +2015,7 @@ footer {
   .lightbox-img-wrap img {
     max-height: 68vh;
   }
+}
 
 /* =============================================
    FLOATING FIXED CTA BUTTON
