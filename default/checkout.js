@@ -368,7 +368,7 @@ const SUBMIT_CONTACT_URL = '/api/submit-contact';
 const GHL_LOCATION_ID = 'pWmoIvATwHwAM1vn0m0x';
 
 // Stripe Publishable Key dinámico (Producción o Test)
-const STRIPE_PK = window.STRIPE_PUBLISHABLE_KEY || 'pk_live_51UEkJnKHudjj6mMvAPVzBokwSihk7lvk88EEWtgsl6bGYlAwMEpJPng45ONiuTJkaRcgJSYjsoLRZn2ttiPhX3YL00FD0qNmm7';
+const STRIPE_PK = window.STRIPE_PUBLISHABLE_KEY || 'pk_live_51UEkJnKHudjj6mMvAPVzBokwSihk7IvK88EEWtgsI6bGYlAwMEpJPng45ONiuTJkaRcgJSYjsoLRZn2ttiPhX3YL00FD0qNmm7';
 
 let stripe = null;
 let elements = null;

@@ -108,7 +108,7 @@ module.exports = async function handler(req, res) {
       amountUsd: planInfo.usd,
       baseTotalUsd: baseTotal,
       remainingUsd: remainingUsd,
-      publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || 'pk_live_51UEkJnKHudjj6mMvAPVzBokwSihk7lvk88EEWtgsl6bGYlAwMEpJPng45ONiuTJkaRcgJSYjsoLRZn2ttiPhX3YL00FD0qNmm7'
+      publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || 'pk_live_51UEkJnKHudjj6mMvAPVzBokwSihk7IvK88EEWtgsI6bGYlAwMEpJPng45ONiuTJkaRcgJSYjsoLRZn2ttiPhX3YL00FD0qNmm7'
     });
 
   } catch (error) {
