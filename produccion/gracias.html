@@ -1142,6 +1142,19 @@
             </div>
           </div>
 
+          <!-- Opción temporal: prueba real de $1 -->
+          <div class="deposit-option-card" id="card-dep-1" data-amount="1">
+            <div>
+              <span class="card-top-tag">Prueba real</span>
+              <div class="card-price-display" id="card-dep-1-price">
+                $1 <span class="card-price-currency">USD</span>
+              </div>
+            </div>
+            <div class="card-balance-note" id="card-dep-1-note">
+              Pago de prueba con tarjeta real · No reserva cupo
+            </div>
+          </div>
+
         </div>
       </div>
 
@@ -1412,7 +1425,8 @@
     // Parse deposit amount from URL or stored lead
     let rawDeposit = params.get('deposit') || storedLead.deposit || '90';
     let initialDeposit = 90;
-    if (rawDeposit.toString().includes('30')) initialDeposit = 30;
+    if (rawDeposit.toString().trim() === '1') initialDeposit = 1;
+    else if (rawDeposit.toString().includes('30')) initialDeposit = 30;
     else if (rawDeposit.toString().includes('50')) initialDeposit = 50;
     else if (rawDeposit.toString().includes('90')) initialDeposit = 90;
     else initialDeposit = 90;
@@ -1489,6 +1503,13 @@
         remainingBanner.style.display = 'flex';
         remainingValDisplay.textContent = `$${remaining}.00 USD`;
         btnPayText.textContent = 'Confirmar y Abonar $50 USD';
+      } else if (amount === 1) {
+        summaryBadgeText.textContent = 'Prueba real';
+        summaryTotalLabel.textContent = 'Pago de prueba con tarjeta real';
+        summaryTotalSub.textContent = 'Cobro real de $1 USD · No reserva cupo';
+        summaryAmountDisplay.textContent = '$1.00';
+        remainingBanner.style.display = 'none';
+        btnPayText.textContent = 'Pagar $1 USD (prueba real)';
       } else if (amount === 30) {
         summaryBadgeText.textContent = 'Abono Inicial';
         summaryTotalLabel.textContent = 'Abono a pagar hoy con tarjeta';
@@ -1553,7 +1574,7 @@
       }
 
       let nextDeposit = requestedDeposit !== undefined ? requestedDeposit : currentDeposit;
-      if (![30, 50, 90].includes(nextDeposit)) nextDeposit = 90;
+      if (![1, 30, 50, 90].includes(nextDeposit)) nextDeposit = 90;
 
       updateDepositUI(nextDeposit);
     }
@@ -1580,6 +1601,7 @@
     }
 
     updateLeadUI();
+
 
     // Toggle edit drawer
     const btnToggleEdit = document.getElementById('btn-toggle-edit');
@@ -1792,6 +1814,7 @@
           leadData.option
         ];
         if (isTestMode) tags.push('test_purchase');
+        if (currentDeposit === 1) tags.push('pago_prueba_1usd');
 
         fetch('/api/submit-contact', {
           method: 'POST',
@@ -1894,9 +1917,15 @@
       const succTitle = document.getElementById('succ-title');
 
       const baseTotal = leadData.baseTotal || 90;
-      const remaining = Math.max(0, baseTotal - paidAmount);
+      const isOneDollar = Number(paidAmount) === 1;
+      const remaining = isOneDollar ? 0 : Math.max(0, baseTotal - paidAmount);
 
-      if (remaining === 0) {
+      if (isOneDollar) {
+        remainingBox.style.display = 'none';
+        succPassBadge.textContent = 'Pago de prueba real ($1)';
+        succTitle.innerHTML = '¡Pago de prueba completado!';
+        succSubtitle.innerHTML = 'Se cobró <strong>$1.00 USD</strong> real a tu tarjeta. Revisa el pago en Stripe y reembólsalo desde ahí.';
+      } else if (remaining === 0) {
         remainingBox.style.display = 'none';
         succPassBadge.textContent = 'Entrada pagada al 100%';
         succTitle.innerHTML = '¡Pago completado!<br />Tu cupo está reservado';
