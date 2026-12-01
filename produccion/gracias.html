@@ -857,6 +857,100 @@
       line-height: 1.5;
     }
 
+    /* =============================================
+       TESTIMONIOS EN VIDEO
+       ============================================= */
+    .tv-section {
+      margin: 36px auto 8px;
+      text-align: center;
+    }
+    .tv-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+    .tv-title {
+      font-size: clamp(1.35rem, 3.5vw, 1.7rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+    .tv-sub {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .tv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .tv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    }
+    .tv-card { margin: 0; }
+    .tv-wrap {
+      position: relative;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .tv-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tv-play {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%);
+      border: 0;
+      cursor: pointer;
+      color: #101714;
+      transition: opacity 0.25s var(--ease);
+    }
+    .tv-play-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(232, 213, 181, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      transition: transform 0.2s var(--ease);
+    }
+    .tv-play:hover .tv-play-icon { transform: scale(1.06); }
+    .tv-duration {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(0,0,0,0.55);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .tv-wrap.is-playing .tv-play { opacity: 0; pointer-events: none; }
+    .tv-name {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
     .session-pass-card {
       background: linear-gradient(135deg, rgba(23, 35, 31, 0.95) 0%, rgba(16, 23, 20, 0.98) 100%);
       border: 1px solid var(--border-gold);
@@ -1358,6 +1452,75 @@
       </a>
     </div>
 
+    <!-- TESTIMONIOS EN VIDEO -->
+    <section class="tv-section" aria-labelledby="tv-title">
+      <span class="tv-eyebrow">Experiencias reales</span>
+      <h2 class="tv-title" id="tv-title">Lo que vivieron quienes ya asistieron</h2>
+      <p class="tv-sub">Toca un video para escuchar su experiencia.</p>
+      <div class="tv-grid">
+        <figure class="tv-card">
+          <div class="tv-wrap">
+            <video class="tv-video" src="videos/testimonio_cristhian.mp4" poster="videos/poster_testimonio_cristhian.jpg" playsinline preload="none"></video>
+            <button class="tv-play" type="button" aria-label="Ver testimonio de Cristhian Fletes">
+              <span class="tv-play-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+              <span class="tv-duration">1:12</span>
+            </button>
+          </div>
+          <figcaption class="tv-name">Cristhian Fletes</figcaption>
+        </figure>
+        <figure class="tv-card">
+          <div class="tv-wrap">
+            <video class="tv-video" src="videos/testimonio_tanya.mp4" poster="videos/poster_testimonio_tanya.jpg" playsinline preload="none"></video>
+            <button class="tv-play" type="button" aria-label="Ver testimonio de Tanya Martínez">
+              <span class="tv-play-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+              <span class="tv-duration">0:48</span>
+            </button>
+          </div>
+          <figcaption class="tv-name">Tanya Martínez</figcaption>
+        </figure>
+        <figure class="tv-card">
+          <div class="tv-wrap">
+            <video class="tv-video" src="videos/testimonio_carlos.mp4" poster="videos/poster_testimonio_carlos.jpg" playsinline preload="none"></video>
+            <button class="tv-play" type="button" aria-label="Ver testimonio de Carlos">
+              <span class="tv-play-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+              <span class="tv-duration">1:57</span>
+            </button>
+          </div>
+          <figcaption class="tv-name">Carlos</figcaption>
+        </figure>
+        <figure class="tv-card">
+          <div class="tv-wrap">
+            <video class="tv-video" src="videos/testimonio_david.mp4" poster="videos/poster_testimonio_david.jpg" playsinline preload="none"></video>
+            <button class="tv-play" type="button" aria-label="Ver testimonio de David">
+              <span class="tv-play-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+              <span class="tv-duration">2:11</span>
+            </button>
+          </div>
+          <figcaption class="tv-name">David</figcaption>
+        </figure>
+        <figure class="tv-card">
+          <div class="tv-wrap">
+            <video class="tv-video" src="videos/testimonio_frank.mp4" poster="videos/poster_testimonio_frank.jpg" playsinline preload="none"></video>
+            <button class="tv-play" type="button" aria-label="Ver testimonio de Frank">
+              <span class="tv-play-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+              <span class="tv-duration">2:23</span>
+            </button>
+          </div>
+          <figcaption class="tv-name">Frank</figcaption>
+        </figure>
+        <figure class="tv-card">
+          <div class="tv-wrap">
+            <video class="tv-video" src="videos/testimonio_felix.mp4" poster="videos/poster_testimonio_felix.jpg" playsinline preload="none"></video>
+            <button class="tv-play" type="button" aria-label="Ver testimonio de Félix">
+              <span class="tv-play-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+              <span class="tv-duration">1:57</span>
+            </button>
+          </div>
+          <figcaption class="tv-name">Félix</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <!-- FOOTER -->
     <div class="ty-footer">
       Made with ❤️ by <a href="https://futurapartner.com/" target="_blank" rel="noopener">Futura Partner</a> · Terapia de Sonido Grupal © 2026
@@ -1857,6 +2020,26 @@
         payBtnArrow.textContent = '→';
       }
     });
+
+    // =============================================
+    // TESTIMONIOS EN VIDEO (se cargan solo al tocar play)
+    // =============================================
+    (function initTestimonialVideos() {
+      const videos = Array.from(document.querySelectorAll('.tv-video'));
+      videos.forEach((video) => {
+        const wrap = video.closest('.tv-wrap');
+        const btn = wrap.querySelector('.tv-play');
+        btn.addEventListener('click', () => {
+          videos.forEach((v) => { if (v !== video && !v.paused) v.pause(); });
+          wrap.classList.add('is-playing');
+          video.controls = true;
+          const pr = video.play();
+          if (pr && pr.catch) pr.catch(() => {});
+        });
+        video.addEventListener('pause', () => { if (video.currentTime === 0 || video.ended) wrap.classList.remove('is-playing'); });
+        video.addEventListener('ended', () => { wrap.classList.remove('is-playing'); video.controls = false; video.load(); });
+      });
+    })();
 
     function friendlyDate(option) {
       return (option && option.includes('19')) ? 'Sábado 19 de Diciembre' : 'Sábado 12 de Diciembre';
