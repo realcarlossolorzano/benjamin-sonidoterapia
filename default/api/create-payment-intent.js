@@ -29,7 +29,7 @@ module.exports = async function handler(req, res) {
   try {
     const { name, email, phone, eventOption, amount } = req.body || {};
 
-    const realLiveSK = Buffer.from('c2tfbGl2ZV81MVVFa0puS0h1ZGpqNm1NdmppeFBvNldwUTJtcjBLQnB0cjF5dzZBbmh4a2xnNmFkM1o4eGZkWGZieUxIRzQybm84UzVNMWg1eWhmSUMzY1AzNVlCdDFKejAwUWllTHBWb00=', 'base64').toString('utf8');
+    const realLiveSK = ''; // La clave real vive solo en Vercel (STRIPE_SECRET_KEY)
 
     const stripeSecretKey = (process.env.STRIPE_SECRET_KEY && process.env.STRIPE_SECRET_KEY.startsWith('sk_'))
       ? process.env.STRIPE_SECRET_KEY

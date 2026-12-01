@@ -1,0 +1,6 @@
+*.zip
+*.tar.gz
+raw_assets/
+.git/
+README.md
+gallery/

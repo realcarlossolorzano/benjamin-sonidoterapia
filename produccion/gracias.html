@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmar Cupo — Terapia de Sonido Grupal</title>
+  <meta name="description" content="Tu cupo está pre-reservado. Elige tu modalidad de pago (Abono desde $30 USD o Pago Completo $90 USD) para asegurar tu lugar en la sesión." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://js.stripe.com/v3/"></script>
+
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-536QFM63');</script>
+  <!-- End Google Tag Manager -->
+
+  <style>
+    :root {
+      --bg-deep:        #101714;
+      --bg-surface:     #17231F;
+      --bg-card:        rgba(23, 35, 31, 0.90);
+      --green:          #007A53;
+      --green-light:    #00A86B;
+      --sage:           #A8BCAF;
+      --gold:           #C8A97E;
+      --gold-light:     #FCD299;
+      --gold-hover:     #b8976c;
+      --text-primary:   #F5F1E8;
+      --text-secondary: #B9C0B8;
+      --text-muted:     #7A8880;
+      --border:         rgba(168, 188, 175, 0.14);
+      --border-gold:    rgba(200, 169, 126, 0.35);
+      --font:           'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease:           cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-weight: 400;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      padding: 40px 20px 80px 20px;
+    }
+
+    /* Ambient Background Glow */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient::before {
+      content: '';
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(200, 169, 126, 0.08) 0%, transparent 70%);
+      animation: ambientPulse 9s ease-in-out infinite alternate;
+    }
+
+    .ambient::after {
+      content: '';
+      position: absolute;
+      bottom: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(0, 122, 83, 0.08) 0%, transparent 70%);
+      animation: ambientPulse 9s 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientPulse {
+      0% { opacity: 0.4; transform: translateX(-50%) scale(0.95); }
+      100% { opacity: 0.85; transform: translateX(-50%) scale(1.1); }
+    }
+
+    /* Main Container */
+    .checkout-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Funnel Step Indicator */
+    .funnel-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .step-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-pill.completed {
+      background: rgba(0, 168, 107, 0.12);
+      border: 1px solid rgba(0, 168, 107, 0.35);
+      color: #00A86B;
+    }
+
+    .step-pill.current {
+      background: rgba(200, 169, 126, 0.16);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+    }
+
+    .step-arrow {
+      color: var(--sage);
+      opacity: 0.4;
+      font-size: 0.8rem;
+    }
+
+    /* Main Card */
+    .main-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 36px 32px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    @media (max-width: 580px) {
+      .main-card { padding: 26px 18px; }
+      body { padding: 20px 12px 60px 12px; }
+    }
+
+    /* Header */
+    .header-section {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .founder-badge-top {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      background: rgba(200, 169, 126, 0.15);
+      border: 1px solid var(--border-gold);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+
+    .page-subtitle {
+      font-size: 0.90rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .page-subtitle strong {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* Lead Confirmation Box */
+    .lead-summary-card {
+      background: rgba(16, 23, 20, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lead-summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lead-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sage);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lead-badge::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      background: var(--green-light);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green-light);
+    }
+
+    .btn-edit-trigger {
+      background: none;
+      border: none;
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 2px 4px;
+    }
+
+    .btn-edit-trigger:hover { color: var(--gold-light); }
+
+    .lead-details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 480px) {
+      .lead-details-grid { grid-template-columns: 1fr; }
+    }
+
+    .lead-item-label {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .lead-item-val {
+      color: var(--text-primary);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Editable Fields Drawer (Collapsible) */
+    .edit-drawer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .edit-drawer.open { display: block; }
+
+    .form-group-mini {
+      margin-bottom: 12px;
+    }
+
+    .form-group-mini label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--sage);
+      margin-bottom: 4px;
+    }
+
+    .input-mini {
+      width: 100%;
+      background: rgba(16, 23, 20, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .input-mini:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(200, 169, 126, 0.15);
+    }
+
+    /* DYNAMIC DEPOSIT SELECTOR */
+    .deposit-selector-section {
+      margin-bottom: 22px;
+    }
+
+    .selector-heading {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--sage);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .deposit-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .deposit-cards-grid { grid-template-columns: 1fr; gap: 8px; }
+    }
+
+    .deposit-option-card {
+      background: rgba(16, 23, 20, 0.85);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .deposit-option-card:hover {
+      border-color: var(--gold);
+      background: rgba(23, 35, 31, 0.95);
+      transform: translateY(-2px);
+    }
+
+    .deposit-option-card.selected {
+      border-color: var(--gold);
+      background: rgba(200, 169, 126, 0.10);
+      box-shadow: 0 0 0 2px rgba(200, 169, 126, 0.35);
+    }
+
+    .card-top-tag {
+      font-size: 0.60rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .card-price-display {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+
+    .card-price-currency {
+      font-size: 0.70rem;
+      color: var(--sage);
+      font-weight: 500;
+    }
+
+    .card-balance-note {
+      font-size: 0.70rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .card-recommended-badge {
+      position: absolute;
+      top: -9px;
+      right: 10px;
+      background: #007A53;
+      color: #fff;
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Order Summary Box */
+    .order-summary-box {
+      background: linear-gradient(135deg, rgba(23, 35, 31, 0.98) 0%, rgba(14, 21, 18, 0.98) 100%);
+      border: 1px solid rgba(200, 169, 126, 0.32);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .order-summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(168, 188, 175, 0.12);
+    }
+
+    .summary-title-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .summary-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      background: rgba(200, 169, 126, 0.15);
+      border: 1px solid rgba(200, 169, 126, 0.35);
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+
+    .order-summary-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .order-summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .line-val {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .line-free {
+      color: var(--green-light);
+      font-weight: 600;
+      font-size: 0.78rem;
+      background: rgba(0, 168, 107, 0.12);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 168, 107, 0.25);
+    }
+
+    .order-summary-divider {
+      height: 1px;
+      background: rgba(168, 188, 175, 0.15);
+      margin: 14px 0;
+    }
+
+    .order-summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .total-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .total-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .total-amount-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .total-currency {
+      font-size: 0.78rem;
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    .total-amount-val {
+      font-size: 1.60rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .remaining-balance-banner {
+      background: rgba(200, 169, 126, 0.08);
+      border: 1px solid rgba(200, 169, 126, 0.22);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.80rem;
+      color: var(--text-secondary);
+    }
+
+    .remaining-val {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    /* Stripe Card Form */
+    .payment-section {
+      margin-bottom: 24px;
+    }
+
+    .payment-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .payment-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--sage);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card-brands-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-brand-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 4px;
+      background: rgba(168, 188, 175, 0.08);
+      border: 1px solid rgba(168, 188, 175, 0.2);
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .stripe-element-container {
+      background: rgba(16, 23, 20, 0.95);
+      border: 1px solid rgba(168, 188, 175, 0.25);
+      border-radius: 10px;
+      padding: 14px 16px;
+      transition: all 0.25s var(--ease);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-fields { display: flex; flex-direction: column; gap: 12px; }
+    .card-fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .card-field-label { font-size: 0.75rem; color: var(--text-secondary); }
+    .card-field .stripe-element-container { min-height: 50px; }
+
+    .stripe-element-container.StripeElement--invalid {
+      border-color: rgba(255, 107, 107, 0.6);
+    }
+
+    .stripe-element-container.StripeElement--focus,
+    .stripe-element-container:focus-within {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200, 169, 126, 0.18), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .stripe-error-message {
+      color: #ff6b6b;
+      font-size: 0.82rem;
+      margin-top: 8px;
+      display: none;
+      line-height: 1.4;
+      background: rgba(255, 107, 107, 0.08);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 107, 107, 0.2);
+    }
+
+
+
+    /* Submit Button */
+    .btn-pay-submit {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #C8A97E 0%, #B8976C 100%);
+      color: #101714;
+      border: none;
+      padding: 18px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s var(--ease);
+      box-shadow: 0 8px 24px rgba(200, 169, 126, 0.28);
+      letter-spacing: 0.01em;
+    }
+
+    .btn-pay-submit:hover:not(:disabled) {
+      background: linear-gradient(135deg, #d4b88f 0%, #C8A97E 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(200, 169, 126, 0.4);
+    }
+
+    .btn-pay-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      filter: grayscale(20%);
+    }
+
+    .btn-pay-submit .arrow {
+      transition: transform 0.3s var(--ease);
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .btn-pay-submit:hover:not(:disabled) .arrow {
+      transform: translateX(4px);
+    }
+
+    /* Trust Badges */
+    .trust-badges-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .trust-badge-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--sage);
+    }
+
+    .trust-badge-item svg {
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .trust-dot {
+      color: var(--border);
+      font-size: 0.8rem;
+    }
+
+    /* Alternative Payment Box (WhatsApp / Transfer) */
+    .offline-payment-box {
+      margin-top: 24px;
+      background: rgba(16, 23, 20, 0.6);
+      border: 1px dashed rgba(168, 188, 175, 0.22);
+      border-radius: 12px;
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .offline-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .offline-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .btn-wa-alt {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 168, 107, 0.12);
+      border: 1px solid rgba(0, 168, 107, 0.3);
+      color: #34D399;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      transition: all 0.25s var(--ease);
+    }
+
+    .btn-wa-alt:hover {
+      background: rgba(0, 168, 107, 0.22);
+      color: #F5F1E8;
+      border-color: #34D399;
+    }
+
+    /* Guarantee Note */
+    .guarantee-note {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.76rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    /* =============================================
+       SUCCESS STATE (POST-PAGO)
+       ============================================= */
+    .success-container {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.6s var(--ease) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .success-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: 2px solid var(--green-light);
+      background: rgba(0, 168, 107, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 32px rgba(0, 168, 107, 0.3);
+    }
+
+    .success-circle svg {
+      width: 36px;
+      height: 36px;
+      stroke: var(--green-light);
+      stroke-width: 2.4;
+      fill: none;
+    }
+
+    .success-title {
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+
+    .success-subtitle {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin: 0 auto 28px;
+    }
+
+    .succ-test-badge {
+      display: none;
+      margin: 0 auto 14px;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #93C5FD;
+    }
+
+    .next-steps-box {
+      text-align: left;
+      background: rgba(168, 188, 175, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .next-steps-list {
+      margin: 10px 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .next-steps-list strong { color: var(--text-primary); font-weight: 600; }
+
+    .btn-calendar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      transition: background 0.2s var(--ease);
+    }
+
+    .btn-calendar:hover { background: rgba(200, 169, 126, 0.08); }
+
+    .succ-safe-note {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 18px auto 0;
+      max-width: 440px;
+      line-height: 1.5;
+    }
+
+    .session-pass-card {
+      background: linear-gradient(135deg, rgba(23, 35, 31, 0.95) 0%, rgba(16, 23, 20, 0.98) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: left;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .pass-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pass-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-light);
+      background: rgba(200, 169, 126, 0.15);
+      border: 1px solid rgba(200, 169, 126, 0.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .pass-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pass-status::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      background: var(--green-light);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green-light);
+    }
+
+    .pass-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 18px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 480px) {
+      .pass-grid { grid-template-columns: 1fr; }
+    }
+
+    .pass-label {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .pass-val {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .btn-wa-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #007A53;
+      color: #ffffff;
+      padding: 16px 28px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0, 122, 83, 0.35);
+      transition: all 0.3s var(--ease);
+      margin-bottom: 24px;
+    }
+
+    .btn-wa-group:hover {
+      background: #008f61;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 122, 83, 0.5);
+    }
+
+    .instructions-box {
+      text-align: left;
+      background: rgba(16, 23, 20, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .instructions-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    .instructions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .instructions-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .instructions-list li::before {
+      content: '•';
+      color: var(--gold);
+      font-weight: bold;
+    }
+
+    .back-home-link {
+      color: var(--sage);
+      font-size: 0.8rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s;
+    }
+
+    .back-home-link:hover { color: var(--text-primary); }
+
+    /* Footer */
+    .ty-footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: rgba(168, 188, 175, 0.35);
+    }
+
+    .ty-footer a {
+      color: rgba(168, 188, 175, 0.55);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-536QFM63"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <div class="ambient"></div>
+
+  <main class="checkout-wrapper">
+
+    <!-- FUNNEL STEP TRACKER -->
+    <div class="funnel-steps" id="funnel-steps">
+      <span class="step-pill completed">✓ Paso 1: Solicitud Recibida</span>
+      <span class="step-arrow">→</span>
+      <span class="step-pill current">Paso 2: Confirmar Entrada</span>
+    </div>
+
+    <!-- MAIN CHECKOUT CARD (PRE-PAGO) -->
+    <div class="main-card" id="checkout-card">
+      
+      <!-- HEADER -->
+      <div class="header-section">
+        <span class="founder-badge-top" id="top-badge" style="background:rgba(0,122,83,0.25);color:#34D399;border-color:rgba(0,168,107,0.4);">Próxima Sesión Presencial · Entrada General</span>
+        <h1 class="page-title">Tu cupo está pre-reservado</h1>
+        <p class="page-subtitle" id="top-subtitle">
+          Hemos recibido tu solicitud. Elige tu modalidad de pago para confirmar tu lugar de forma inmediata con tarjeta y evitar que tu cupo sea liberado.
+        </p>
+      </div>
+
+      <!-- LEAD SUMMARY CARD -->
+      <div class="lead-summary-card">
+        <div class="lead-summary-top">
+          <span class="lead-badge">Cupo Pre-Asignado</span>
+          <button type="button" class="btn-edit-trigger" id="btn-toggle-edit">Modificar datos</button>
+        </div>
+        <div class="lead-details-grid">
+          <div>
+            <span class="lead-item-label">Asistente</span>
+            <div class="lead-item-val" id="disp-name">Cargando datos...</div>
+          </div>
+          <div>
+            <span class="lead-item-label">Sesión Seleccionada</span>
+            <div class="lead-item-val" id="disp-option">Sábado 12 de Diciembre (5:00 PM – 7:00 PM)</div>
+          </div>
+          <div>
+            <span class="lead-item-label">Correo</span>
+            <div class="lead-item-val" id="disp-email">tu@correo.com</div>
+          </div>
+          <div>
+            <span class="lead-item-label">WhatsApp</span>
+            <div class="lead-item-val" id="disp-phone">+505 ...</div>
+          </div>
+        </div>
+
+        <!-- Hidden Drawer to Edit Lead Info -->
+        <div class="edit-drawer" id="edit-drawer">
+          <div class="form-group-mini">
+            <label for="edit-name">Nombre Completo</label>
+            <input type="text" id="edit-name" class="input-mini" placeholder="Tu nombre" />
+          </div>
+          <div class="form-group-mini">
+            <label for="edit-option">Fecha del Evento</label>
+            <select id="edit-option" class="input-mini">
+              <option value="Evento 12 de Diciembre" selected>Sábado 12 de Diciembre (5:00 PM – 7:00 PM) · $90 USD</option>
+              <option value="Evento 19 de Diciembre">Sábado 19 de Diciembre (5:00 PM – 7:00 PM) · Última fecha del año · $90 USD</option>
+            </select>
+          </div>
+          <div class="form-group-mini">
+            <label for="edit-email">Correo Electrónico</label>
+            <input type="email" id="edit-email" class="input-mini" placeholder="tu@correo.com" />
+          </div>
+          <div class="form-group-mini">
+            <label for="edit-phone">Teléfono / WhatsApp</label>
+            <input type="tel" id="edit-phone" class="input-mini" placeholder="+505 ..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC DEPOSIT SELECTOR -->
+      <div class="deposit-selector-section">
+        <div class="selector-heading">
+          <span>Selecciona tu modalidad de pago:</span>
+        </div>
+        <div class="deposit-cards-grid">
+          
+          <!-- Opción Pago Completo ($90) -->
+          <div class="deposit-option-card selected" id="card-dep-full" data-amount="90">
+            <span class="card-recommended-badge">Recomendado</span>
+            <div>
+              <span class="card-top-tag" id="card-dep-full-tag">Pago Completo</span>
+              <div class="card-price-display" id="card-dep-full-price">
+                $90 <span class="card-price-currency">USD</span>
+              </div>
+            </div>
+            <div class="card-balance-note" id="card-dep-full-note">
+              Acceso 100% liquidado · Sin saldo pendiente
+            </div>
+          </div>
+
+          <!-- Opción 50 -->
+          <div class="deposit-option-card" id="card-dep-50" data-amount="50">
+            <div>
+              <span class="card-top-tag">Abono Parcial</span>
+              <div class="card-price-display" id="card-dep-50-price">
+                $50 <span class="card-price-currency">USD</span>
+              </div>
+            </div>
+            <div class="card-balance-note" id="card-dep-50-note">
+              Aparta tu lugar · Saldo de $40 el día del evento
+            </div>
+          </div>
+
+          <!-- Opción 30 -->
+          <div class="deposit-option-card" id="card-dep-30" data-amount="30">
+            <div>
+              <span class="card-top-tag">Abono Inicial</span>
+              <div class="card-price-display" id="card-dep-30-price">
+                $30 <span class="card-price-currency">USD</span>
+              </div>
+            </div>
+            <div class="card-balance-note" id="card-dep-30-note">
+              Aparta tu lugar · Saldo de $60 el día del evento
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ORDER SUMMARY BOX -->
+      <div class="order-summary-box">
+        <div class="order-summary-header">
+          <span class="summary-title-text">Desglose de tu Entrada</span>
+          <span class="summary-badge" id="summary-badge-text">Pago Completo</span>
+        </div>
+        <div class="order-summary-items">
+          <div class="order-summary-line">
+            <span id="summary-line-title">Entrada Sesión Grupal</span>
+            <span class="line-val" id="summary-line-base-price">$90.00 USD</span>
+          </div>
+          <div class="order-summary-line">
+            <span>Aceite Esencial Personalizado</span>
+            <span class="line-free">Incluido ($0)</span>
+          </div>
+          <div class="order-summary-line">
+            <span>Onboarding & Hoja de Ruta Post Sesión</span>
+            <span class="line-free">Incluido ($0)</span>
+          </div>
+        </div>
+        
+        <div class="order-summary-divider"></div>
+        
+        <div class="order-summary-total">
+          <div>
+            <span class="total-label" id="summary-total-label">Total a pagar hoy con tarjeta</span>
+            <span class="total-sub" id="summary-total-sub">Acceso confirmado al instante</span>
+          </div>
+          <div class="total-amount-wrap">
+            <span class="total-currency">USD</span>
+            <span class="total-amount-val" id="summary-amount-display">$90.00</span>
+          </div>
+        </div>
+
+        <div class="remaining-balance-banner" id="remaining-banner" style="display:none;">
+          <span>Saldo restante a pagar el día de la sesión:</span>
+          <span class="remaining-val" id="remaining-val-display">$0.00 USD</span>
+        </div>
+      </div>
+
+      <!-- STRIPE CARD PAYMENT -->
+      <form id="payment-form" novalidate>
+        <div class="payment-section">
+          <div class="payment-header-row">
+            <span class="payment-label">Datos de Tarjeta</span>
+            <div class="card-brands-icons">
+              <span class="card-brand-badge">VISA</span>
+              <span class="card-brand-badge">MC</span>
+              <span class="card-brand-badge">AMEX</span>
+            </div>
+          </div>
+
+          <div class="card-fields">
+            <label class="card-field card-field-full">
+              <span class="card-field-label">Número de tarjeta</span>
+              <div id="stripe-card-number" class="stripe-element-container"></div>
+            </label>
+            <div class="card-fields-row">
+              <label class="card-field">
+                <span class="card-field-label">Vencimiento</span>
+                <div id="stripe-card-expiry" class="stripe-element-container"></div>
+              </label>
+              <label class="card-field">
+                <span class="card-field-label">CVC</span>
+                <div id="stripe-card-cvc" class="stripe-element-container"></div>
+              </label>
+            </div>
+          </div>
+          <div id="card-errors" class="stripe-error-message" role="alert"></div>
+        </div>
+
+        <button type="submit" class="btn-pay-submit" id="btn-pay">
+          <span id="btn-pay-text">Confirmar y Pagar $90 USD</span>
+          <span class="arrow" id="btn-pay-arrow">→</span>
+        </button>
+
+        <div class="trust-badges-container">
+          <div class="trust-badge-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Cifrado SSL 256-bit</span>
+          </div>
+          <span class="trust-dot">·</span>
+          <div class="trust-badge-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Powered by Stripe</span>
+          </div>
+          <span class="trust-dot">·</span>
+          <div class="trust-badge-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Confirmación Inmediata</span>
+          </div>
+        </div>
+      </form>
+
+      <!-- OFFLINE / WHATSAPP ALTERNATIVE -->
+      <div class="offline-payment-box">
+        <div class="offline-title">¿Prefieres pagar por transferencia bancaria (BAC / LAFISE) o efectivo?</div>
+        <p class="offline-desc">Escríbenos por WhatsApp para coordinar tu pago y enviarte los datos de cuenta bancaria al instante.</p>
+        <a id="btn-wa-coord" href="https://wa.me/?text=Hola%20Benjam%C3%ADn%2C%20acabo%20de%20registrarme%20para%20la%20Terapia%20de%20Sonido%20y%20deseo%20coordinar%20mi%20pago" target="_blank" rel="noopener" class="btn-wa-alt">
+          Coordinar pago por WhatsApp →
+        </a>
+      </div>
+
+      <p class="guarantee-note">
+        🔒 <strong>Garantía de Asistencia:</strong> Tu cupo queda 100% reservado. Si por un imprevisto de fuerza mayor no puedes asistir, tu entrada es transferible a un amigo o reprogramable a la siguiente fecha disponible.
+      </p>
+
+    </div>
+
+    <!-- POST-PAYMENT SUCCESS STATE (HIDDEN INITIALLY) -->
+    <div class="main-card success-container" id="success-card">
+      <div class="success-circle">
+        <svg viewBox="0 0 24 24">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+
+      <span class="step-pill completed" style="margin-bottom:14px;" id="succ-pill-status">✓ Pago completado · Cupo reservado</span>
+      <span class="succ-test-badge" id="succ-test-badge">Modo de prueba · No se cobró dinero real</span>
+      <h2 class="success-title" id="succ-title">¡Pago completado!<br />Tu cupo está reservado</h2>
+      <p class="success-subtitle" id="succ-subtitle-text">
+        Tu pago fue procesado con éxito. Tu lugar en la sala está asegurado.
+      </p>
+
+      <!-- PASS DETAILS -->
+      <div class="session-pass-card">
+        <div class="pass-header">
+          <span class="pass-tag" id="succ-pass-badge">Acceso Confirmado</span>
+          <span class="pass-status">Lugar Reservado</span>
+        </div>
+        <div class="pass-grid">
+          <div>
+            <span class="pass-label">Titular</span>
+            <span class="pass-val" id="succ-name">—</span>
+          </div>
+          <div>
+            <span class="pass-label">Sesión</span>
+            <span class="pass-val" id="succ-option">—</span>
+          </div>
+          <div>
+            <span class="pass-label">Horario</span>
+            <span class="pass-val">5:00 PM – 7:00 PM</span>
+          </div>
+          <div>
+            <span class="pass-label">Lugar</span>
+            <span class="pass-val">Managua, Nicaragua</span>
+          </div>
+          <div>
+            <span class="pass-label">Monto pagado</span>
+            <span class="pass-val" id="succ-paid-amount">$90.00 USD</span>
+          </div>
+          <div>
+            <span class="pass-label">N.º de referencia</span>
+            <span class="pass-val" id="succ-ref">—</span>
+          </div>
+          <div id="succ-remaining-box" style="grid-column: 1 / -1; display:none; border-top:1px dashed var(--border); padding-top:10px; margin-top:4px;">
+            <span class="pass-label" style="color:var(--gold-light);">Saldo pendiente para el día del evento</span>
+            <span class="pass-val" id="succ-remaining-amount" style="color:var(--gold-light);font-size:1rem;">$0.00 USD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEXT STEPS -->
+      <div class="next-steps-box">
+        <div class="instructions-title">¿Qué sigue?</div>
+        <ol class="next-steps-list">
+          <li><strong>Comprobante:</strong> Stripe te envía el recibo de pago a <span id="succ-email">tu correo</span>. Revisa también la carpeta de spam o promociones.</li>
+          <li><strong>Dirección exacta:</strong> te la enviamos por WhatsApp antes de la sesión.</li>
+          <li><strong>El día de la sesión:</strong> llega 15 minutos antes para ubicarte con calma.</li>
+        </ol>
+      </div>
+
+      <a id="succ-cal-btn" href="#" target="_blank" rel="noopener" class="btn-calendar">
+        📅 Agregar a mi calendario
+      </a>
+
+      <!-- WHATSAPP GROUP CTA -->
+      <a id="succ-wa-btn" href="https://wa.me/?text=Hola%20Benjam%C3%ADn%2C%20ya%20complet%C3%A9%20mi%20pago%20para%20la%20Terapia%20de%20Sonido" target="_blank" rel="noopener" class="btn-wa-group">
+        <span>Notificar por WhatsApp / Acceder a la Comunidad</span>
+        <span>→</span>
+      </a>
+
+      <!-- INSTRUCTIONS -->
+      <div class="instructions-box">
+        <div class="instructions-title">Recomendaciones para tu sesión:</div>
+        <ul class="instructions-list">
+          <li>Viste ropa cómoda (de preferencia algodón o lino) para facilitar tu relajación profunda.</li>
+          <li>Llega 15 minutos antes para ubicarte con calma en tu espacio personal.</li>
+          <li>Evita comidas pesadas o café al menos 2 horas antes de la sesión.</li>
+          <li>La dirección exacta del espacio privado te llegará a tu WhatsApp y correo.</li>
+        </ul>
+      </div>
+
+      <p class="succ-safe-note">Ya puedes cerrar esta página: tu cupo quedó registrado. Si la vuelves a abrir, verás esta misma confirmación.</p>
+
+      <a href="/" class="back-home-link">
+        ← Volver a la página principal
+      </a>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="ty-footer">
+      Made with ❤️ by <a href="https://futurapartner.com/" target="_blank" rel="noopener">Futura Partner</a> · Terapia de Sonido Grupal © 2026
+    </div>
+
+  </main>
+
+  <script>
+    // =============================================
+    // SOUND ENGINE (Web Audio API Tibetan Singing Bowl)
+    // =============================================
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playBowlChord() {
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const freqs = [396, 528, 639];
+        freqs.forEach((f, idx) => {
+          setTimeout(() => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+            osc.detune.setValueAtTime((Math.random() - 0.5) * 4, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.2);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 4.2);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 4.5);
+          }, idx * 280);
+        });
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(playBowlChord, 600);
+    });
+
+    // =============================================
+    // LEAD DATA EXTRACTION & DYNAMIC DEPOSIT
+    // =============================================
+    const params = new URLSearchParams(window.location.search);
+
+    let storedLead = {};
+    try {
+      storedLead = JSON.parse(sessionStorage.getItem('benjamin_lead') || sessionStorage.getItem('lead_data') || '{}');
+    } catch(e) {}
+
+    const rawOption = params.get('option') || storedLead.option || 'Evento 12 de Diciembre';
+    const initBaseTotal = 90;
+
+    // Parse deposit amount from URL or stored lead
+    let rawDeposit = params.get('deposit') || storedLead.deposit || '90';
+    let initialDeposit = 90;
+    if (rawDeposit.toString().includes('30')) initialDeposit = 30;
+    else if (rawDeposit.toString().includes('50')) initialDeposit = 50;
+    else if (rawDeposit.toString().includes('90')) initialDeposit = 90;
+    else initialDeposit = 90;
+
+    const leadData = {
+      name:      params.get('name')   || params.get('firstName') || storedLead.name   || 'Asistente Invitado',
+      email:     params.get('email')  || storedLead.email || '',
+      phone:     params.get('phone')  || storedLead.phone || '',
+      option:    rawOption,
+      deposit:   initialDeposit,
+      baseTotal: initBaseTotal
+    };
+
+    let currentDeposit = initialDeposit;
+
+    // DOM Binding
+    const dispName   = document.getElementById('disp-name');
+    const dispEmail  = document.getElementById('disp-email');
+    const dispPhone  = document.getElementById('disp-phone');
+    const dispOption = document.getElementById('disp-option');
+
+    const editName   = document.getElementById('edit-name');
+    const editOption = document.getElementById('edit-option');
+    const editEmail  = document.getElementById('edit-email');
+    const editPhone  = document.getElementById('edit-phone');
+
+    const topBadge   = document.getElementById('top-badge');
+
+    const cardFull      = document.getElementById('card-dep-full');
+    const cardFullPrice = document.getElementById('card-dep-full-price');
+    const cardFullTag   = document.getElementById('card-dep-full-tag');
+    const cardFullNote  = document.getElementById('card-dep-full-note');
+    const card50Note    = document.getElementById('card-dep-50-note');
+    const card30Note    = document.getElementById('card-dep-30-note');
+    const summaryBasePrice = document.getElementById('summary-line-base-price');
+
+    const summaryBadgeText     = document.getElementById('summary-badge-text');
+    const summaryTotalLabel    = document.getElementById('summary-total-label');
+    const summaryTotalSub      = document.getElementById('summary-total-sub');
+    const summaryAmountDisplay = document.getElementById('summary-amount-display');
+    const remainingBanner       = document.getElementById('remaining-banner');
+    const remainingValDisplay   = document.getElementById('remaining-val-display');
+
+    const btnPayText = document.getElementById('btn-pay-text');
+
+    function updateDepositUI(amount) {
+      currentDeposit = amount;
+      leadData.deposit = amount;
+
+      const baseTotal = leadData.baseTotal || 77;
+      const remaining = Math.max(0, baseTotal - amount);
+
+      // Actualizar tarjeta activa
+      document.querySelectorAll('.deposit-option-card').forEach(c => c.classList.remove('selected'));
+      if (amount === baseTotal) {
+        if (cardFull) cardFull.classList.add('selected');
+      } else {
+        const activeCard = document.getElementById(`card-dep-${amount}`);
+        if (activeCard) activeCard.classList.add('selected');
+      }
+
+      if (amount === baseTotal) {
+        summaryBadgeText.textContent = 'Pago Completo';
+        summaryTotalLabel.textContent = 'Total a pagar hoy con tarjeta';
+        summaryTotalSub.textContent = 'Acceso 100% confirmado · Sin saldos pendientes';
+        summaryAmountDisplay.textContent = `$${baseTotal}.00`;
+        remainingBanner.style.display = 'none';
+        btnPayText.textContent = `Confirmar y Pagar $${baseTotal} USD (Acceso Total)`;
+      } else if (amount === 50) {
+        summaryBadgeText.textContent = 'Abono Parcial';
+        summaryTotalLabel.textContent = 'Abono a pagar hoy con tarjeta';
+        summaryTotalSub.textContent = `Reserva tu espacio · Saldo de $${remaining} el día del evento`;
+        summaryAmountDisplay.textContent = '$50.00';
+        remainingBanner.style.display = 'flex';
+        remainingValDisplay.textContent = `$${remaining}.00 USD`;
+        btnPayText.textContent = 'Confirmar y Abonar $50 USD';
+      } else if (amount === 30) {
+        summaryBadgeText.textContent = 'Abono Inicial';
+        summaryTotalLabel.textContent = 'Abono a pagar hoy con tarjeta';
+        summaryTotalSub.textContent = `Reserva tu espacio · Saldo de $${remaining} el día del evento`;
+        summaryAmountDisplay.textContent = '$30.00';
+        remainingBanner.style.display = 'flex';
+        remainingValDisplay.textContent = `$${remaining}.00 USD`;
+        btnPayText.textContent = 'Confirmar y Abonar $30 USD';
+      }
+
+      // Update WhatsApp coordination link
+      const waCoordBtn = document.getElementById('btn-wa-coord');
+      if (waCoordBtn) {
+        const waMsg = encodeURIComponent(`Hola Benjamín, acabo de registrarme para la Terapia de Sonido (${leadData.option}) a nombre de ${leadData.name}. Me gustaría coordinar mi abono de $${currentDeposit} USD por transferencia bancaria.`);
+        waCoordBtn.href = `https://wa.me/?text=${waMsg}`;
+      }
+    }
+
+    function setEventOption(optionStr, requestedDeposit) {
+      // Solo hay dos fechas activas; cualquier otra (p. ej. links viejos del 21 de noviembre) pasa al 12 de diciembre
+      leadData.option = (optionStr && optionStr.includes('19')) ? 'Evento 19 de Diciembre' : 'Evento 12 de Diciembre';
+      leadData.baseTotal = 90;
+
+      const is12 = Boolean(leadData.option && leadData.option.includes('12'));
+      const is19 = Boolean(leadData.option && leadData.option.includes('19'));
+
+      if (topBadge) {
+        if (is19) {
+          topBadge.textContent = 'Última Fecha del Año · Entrada General';
+        } else if (is12) {
+          topBadge.textContent = 'Diciembre · Entrada General';
+        } else {
+          topBadge.textContent = 'Próxima Sesión Presencial · Entrada General';
+        }
+        topBadge.style.background = 'rgba(0, 122, 83, 0.25)';
+        topBadge.style.color = '#34D399';
+        topBadge.style.borderColor = 'rgba(0, 168, 107, 0.4)';
+      }
+
+      if (dispOption) {
+        dispOption.textContent = is19 ? 'Sábado 19 de Diciembre (5:00 PM – 7:00 PM)' : 'Sábado 12 de Diciembre (5:00 PM – 7:00 PM)';
+      }
+
+      if (cardFull) cardFull.dataset.amount = '90';
+      if (cardFullPrice) cardFullPrice.innerHTML = '$90 <span class="card-price-currency">USD</span>';
+      if (cardFullTag) cardFullTag.textContent = 'Pago Completo';
+      if (cardFullNote) cardFullNote.textContent = 'Acceso 100% liquidado · Sin saldo pendiente';
+
+      if (card50Note) {
+        card50Note.textContent = 'Aparta tu lugar · Saldo de $40 el día del evento';
+      }
+      if (card30Note) {
+        card30Note.textContent = 'Aparta tu lugar · Saldo de $60 el día del evento';
+      }
+
+      if (summaryBasePrice) {
+        summaryBasePrice.textContent = '$90.00 USD';
+      }
+
+      if (editOption) {
+        editOption.value = is19 ? 'Evento 19 de Diciembre' : 'Evento 12 de Diciembre';
+      }
+
+      let nextDeposit = requestedDeposit !== undefined ? requestedDeposit : currentDeposit;
+      if (![30, 50, 90].includes(nextDeposit)) nextDeposit = 90;
+
+      updateDepositUI(nextDeposit);
+    }
+
+    // Attach click events to deposit cards
+    document.querySelectorAll('.deposit-option-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const amt = parseInt(card.dataset.amount, 10);
+        updateDepositUI(amt);
+        playBowlChord();
+      });
+    });
+
+    function updateLeadUI() {
+      dispName.textContent  = leadData.name || 'Por favor completa tus datos';
+      dispEmail.textContent = leadData.email || 'No especificado';
+      dispPhone.textContent = leadData.phone || 'No especificado';
+
+      editName.value  = leadData.name !== 'Asistente Invitado' ? leadData.name : '';
+      editEmail.value = leadData.email;
+      editPhone.value = leadData.phone;
+
+      setEventOption(leadData.option, currentDeposit);
+    }
+
+    updateLeadUI();
+
+    // Toggle edit drawer
+    const btnToggleEdit = document.getElementById('btn-toggle-edit');
+    const editDrawer = document.getElementById('edit-drawer');
+    btnToggleEdit.addEventListener('click', () => {
+      editDrawer.classList.toggle('open');
+      btnToggleEdit.textContent = editDrawer.classList.contains('open') ? 'Listo' : 'Modificar datos';
+    });
+
+    if (editOption) {
+      editOption.addEventListener('change', () => {
+        setEventOption(editOption.value);
+        try {
+          sessionStorage.setItem('benjamin_lead', JSON.stringify(leadData));
+        } catch(e) {}
+      });
+    }
+
+    [editName, editEmail, editPhone].forEach(input => {
+      input.addEventListener('input', () => {
+        leadData.name  = editName.value.trim()  || 'Asistente Invitado';
+        leadData.email = editEmail.value.trim();
+        leadData.phone = editPhone.value.trim();
+        if (dispName) dispName.textContent = leadData.name;
+        if (dispEmail) dispEmail.textContent = leadData.email || 'No especificado';
+        if (dispPhone) dispPhone.textContent = leadData.phone || 'No especificado';
+        try {
+          sessionStorage.setItem('benjamin_lead', JSON.stringify(leadData));
+        } catch(e) {}
+      });
+    });
+
+    // Fire GTM Lead Event on load
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      'event': 'Lead',
+      'event_name': 'Lead',
+      'page_type': 'checkout_thank_you',
+      'user_email': leadData.email,
+      'user_phone': leadData.phone,
+      'user_name': leadData.name,
+      'deposit_selected': currentDeposit
+    });
+
+    if (params.get('paid') === 'true') {
+      // Se difiere para que el resto del script (modo de prueba, Stripe) ya esté inicializado
+      setTimeout(() => showSuccessState(currentDeposit, params.get('ref'), { fromReload: true }), 0);
+    }
+
+    // =============================================
+    // STRIPE ELEMENTS INTEGRATION
+    // =============================================
+    // =============================================
+    // STRIPE ELEMENTS INTEGRATION & TEST MODE
+    // =============================================
+    const LIVE_PK = window.STRIPE_PUBLISHABLE_KEY || 'pk_live_51UEkJnKHudjj6mMvAPVzBokwSihk7lvk88EEWtgsl6bGYlAwMEpJPng45ONiuTJkaRcgJSYjsoLRZn2ttiPhX3YL00FD0qNmm7';
+    const TEST_PK = 'pk_test_51UEkJyGZ320rgNi1QTOW4nhFEmWQZ2n4zXo4KPP5gSnxpJhljTCwOTZQi1JbjbLEKCJjRL6X3fGTqcqJFmV522Oo00T7nr3CmK';
+
+    let isTestMode = Boolean(params.get('test') === 'true' || params.get('mode') === 'test' || sessionStorage.getItem('benjamin_test_mode') === 'true');
+
+    let stripe = null;
+    let elements = null;
+    let cardElement = null; // número de tarjeta (se usa para confirmar el pago)
+    let cardExpiryElement = null;
+    let cardCvcElement = null;
+    const cardFieldErrors = {};
+
+    function initStripe() {
+      if (typeof Stripe === 'undefined') {
+        console.warn('Stripe.js no está disponible');
+        const errDiv = document.getElementById('card-errors');
+        errDiv.textContent = 'No se pudo cargar el formulario de pago. Revisa tu conexión y recarga la página, o coordina tu pago por WhatsApp.';
+        errDiv.style.display = 'block';
+        return;
+      }
+
+      const activePK = isTestMode ? TEST_PK : LIVE_PK;
+
+      try {
+        stripe = Stripe(activePK, { locale: 'es' });
+        elements = stripe.elements({
+          locale: 'es',
+          fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500&display=swap' }]
+        });
+
+        const cardStyle = {
+          base: {
+            color: '#F5F1E8',
+            fontFamily: "'Manrope', -apple-system, sans-serif",
+            fontSize: '15px',
+            lineHeight: '24px',
+            iconColor: isTestMode ? '#60A5FA' : '#C8A97E',
+            '::placeholder': { color: '#6F8075' }
+          },
+          invalid: {
+            color: '#ff6b6b',
+            iconColor: '#ff6b6b'
+          }
+        };
+
+        cardElement = elements.create('cardNumber', { style: cardStyle, showIcon: true, placeholder: '1234 1234 1234 1234' });
+        cardExpiryElement = elements.create('cardExpiry', { style: cardStyle, placeholder: 'MM / AA' });
+        cardCvcElement = elements.create('cardCvc', { style: cardStyle, placeholder: 'CVC' });
+
+        cardElement.mount('#stripe-card-number');
+        cardExpiryElement.mount('#stripe-card-expiry');
+        cardCvcElement.mount('#stripe-card-cvc');
+
+        [cardElement, cardExpiryElement, cardCvcElement].forEach((el) => {
+          el.on('change', (event) => {
+            cardFieldErrors[event.elementType] = event.error ? event.error.message : null;
+            const firstError = Object.values(cardFieldErrors).find(Boolean);
+            const errDiv = document.getElementById('card-errors');
+            errDiv.textContent = firstError || '';
+            errDiv.style.display = firstError ? 'block' : 'none';
+            // Pasar automáticamente al siguiente campo
+            if (event.complete && event.elementType === 'cardNumber') cardExpiryElement.focus();
+            if (event.complete && event.elementType === 'cardExpiry') cardCvcElement.focus();
+          });
+        });
+      } catch (err) {
+        console.warn('Stripe init error:', err);
+      }
+    }
+
+    initStripe();
+
+    // =============================================
+    // PAYMENT FORM SUBMISSION (DYNAMIC CHARGE)
+    // =============================================
+    const payForm = document.getElementById('payment-form');
+    const payBtn = document.getElementById('btn-pay');
+    const payBtnArrow = document.getElementById('btn-pay-arrow');
+    const cardErrors = document.getElementById('card-errors');
+
+    payForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!leadData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadData.email)) {
+        editDrawer.classList.add('open');
+        btnToggleEdit.textContent = 'Listo';
+        editEmail.focus();
+        cardErrors.textContent = 'Por favor ingresa un correo electrónico válido para enviarte el comprobante.';
+        cardErrors.style.display = 'block';
+        return;
+      }
+
+      const chargeAmountCents = currentDeposit * 100;
+
+      payBtn.disabled = true;
+      btnPayText.textContent = `Procesando pago de $${currentDeposit} USD...`;
+      payBtnArrow.textContent = '⟳';
+      cardErrors.style.display = 'none';
+
+      playBowlChord();
+
+      try {
+        // 1. Request PaymentIntent for exact amount
+        const res = await fetch('/api/create-payment-intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: leadData.name,
+            email: leadData.email,
+            phone: leadData.phone,
+            eventOption: leadData.option,
+            amount: chargeAmountCents,
+            isTest: isTestMode
+          })
+        });
+
+        let intentData = {};
+        try { intentData = await res.json(); } catch (_) {}
+        if (!res.ok || intentData.error || !intentData.clientSecret) {
+          throw new Error(intentData.error || 'No pudimos iniciar el pago. Intenta de nuevo en unos segundos o coordina por WhatsApp.');
+        }
+        if (!stripe || !cardElement) {
+          throw new Error('El formulario de pago no cargó. Recarga la página e intenta de nuevo.');
+        }
+
+        // 2. Confirm card payment with Stripe
+        const result = await stripe.confirmCardPayment(intentData.clientSecret, {
+          payment_method: {
+            card: cardElement,
+            billing_details: {
+              name: leadData.name,
+              email: leadData.email,
+              phone: leadData.phone
+            }
+          }
+        });
+
+        if (result.error) {
+          throw new Error(result.error.message);
+        }
+        if (!result.paymentIntent || result.paymentIntent.status !== 'succeeded') {
+          throw new Error('El pago no se completó. No se realizó ningún cargo. Intenta de nuevo o usa otra tarjeta.');
+        }
+
+        // 3. Sync to GoHighLevel as paid contact with specific deposit tags
+        const depositTag = `abono:$${currentDeposit}`;
+        const isFull = currentDeposit >= (leadData.baseTotal || 90);
+        const tags = [
+          'terapia grupal',
+          'Sound Therapy',
+          isFull ? 'pago_completo' : 'abono_parcial',
+          depositTag,
+          'stripe_paid',
+          'Del Ruido a la Presencia',
+          leadData.option
+        ];
+        if (isTestMode) tags.push('test_purchase');
+
+        fetch('/api/submit-contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: leadData.name,
+            email: leadData.email,
+            phone: leadData.phone,
+            locationId: 'pWmoIvATwHwAM1vn0m0x',
+            source: `Stripe Checkout $${currentDeposit} USD — ${leadData.option} ${isTestMode ? '[TEST]' : ''}`,
+            tags: tags
+          })
+        }).catch(err => console.warn('GHL sync error:', err));
+
+        // 4. DataLayer Purchase Event with dynamic value
+        window.dataLayer.push({
+          'event': 'Purchase',
+          'event_name': 'Purchase',
+          'value': currentDeposit,
+          'currency': 'USD',
+          'transaction_id': (intentData && intentData.clientSecret) ? intentData.clientSecret.split('_secret')[0] : 'order_' + Date.now(),
+          'user_email': leadData.email,
+          'user_phone': leadData.phone,
+          'user_name': leadData.name
+        });
+
+        // 5. Show Success Screen (y dejarla fija en el link)
+        const paymentRef = result.paymentIntent.id;
+        persistPaidState(currentDeposit, paymentRef);
+        btnPayText.textContent = '✓ Pago aprobado';
+        payBtnArrow.textContent = '';
+        setTimeout(() => showSuccessState(currentDeposit, paymentRef), 700);
+
+      } catch (err) {
+        console.error('Error al procesar pago:', err);
+        cardErrors.textContent = err.message || 'Ocurrió un error al procesar la tarjeta. Por favor verifica los datos o intenta con otra tarjeta.';
+        cardErrors.style.display = 'block';
+        payBtn.disabled = false;
+        btnPayText.textContent = `Confirmar y ${currentDeposit >= (leadData.baseTotal || 90) ? 'Pagar $' + currentDeposit + ' USD' : 'Abonar $' + currentDeposit + ' USD'}`;
+        payBtnArrow.textContent = '→';
+      }
+    });
+
+    function friendlyDate(option) {
+      return (option && option.includes('19')) ? 'Sábado 19 de Diciembre' : 'Sábado 12 de Diciembre';
+    }
+
+    function calendarUrl(option) {
+      // 5:00–7:00 PM hora de Managua (UTC-6)
+      const is19 = Boolean(option && option.includes('19'));
+      const dates = is19 ? '20261219T230000Z/20261220T010000Z' : '20261212T230000Z/20261213T010000Z';
+      const q = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: 'Terapia de Sonido Grupal con Benjamín',
+        dates: dates,
+        details: 'Sesión presencial "Del Ruido a la Presencia". Llega 15 minutos antes. La dirección exacta te llega por WhatsApp.',
+        location: 'Managua, Nicaragua'
+      });
+      return `https://calendar.google.com/calendar/render?${q.toString()}`;
+    }
+
+    // Guarda la confirmación en el link: si la persona recarga o vuelve a abrir la página,
+    // ve la confirmación en vez del formulario de pago (evita pagos dobles).
+    function persistPaidState(paidAmount, ref) {
+      try {
+        const q = new URLSearchParams({
+          paid: 'true',
+          deposit: String(paidAmount),
+          option: leadData.option,
+          name: leadData.name,
+          email: leadData.email
+        });
+        if (ref) q.set('ref', ref);
+        if (isTestMode) q.set('test', 'true');
+        history.replaceState(null, '', `${location.pathname}?${q.toString()}`);
+      } catch (e) {}
+    }
+
+    function showSuccessState(paidAmount, ref, opts) {
+      const fromReload = Boolean(opts && opts.fromReload);
+      if (!fromReload) playBowlChord();
+      document.getElementById('funnel-steps').style.display = 'none';
+      document.getElementById('checkout-card').style.display = 'none';
+
+      const succCard = document.getElementById('success-card');
+      succCard.style.display = 'block';
+
+      const option = leadData.option;
+      document.getElementById('succ-name').textContent = leadData.name || 'Asistente';
+      document.getElementById('succ-option').textContent = friendlyDate(option);
+      document.getElementById('succ-paid-amount').textContent = `$${paidAmount}.00 USD`;
+      document.getElementById('succ-ref').textContent = ref || '—';
+      document.getElementById('succ-email').textContent = leadData.email || 'tu correo';
+      document.getElementById('succ-cal-btn').href = calendarUrl(option);
+      document.getElementById('succ-test-badge').style.display = isTestMode ? 'block' : 'none';
+
+      const remainingBox = document.getElementById('succ-remaining-box');
+      const succSubtitle = document.getElementById('succ-subtitle-text');
+      const succPassBadge = document.getElementById('succ-pass-badge');
+      const succTitle = document.getElementById('succ-title');
+
+      const baseTotal = leadData.baseTotal || 90;
+      const remaining = Math.max(0, baseTotal - paidAmount);
+
+      if (remaining === 0) {
+        remainingBox.style.display = 'none';
+        succPassBadge.textContent = 'Entrada pagada al 100%';
+        succTitle.innerHTML = '¡Pago completado!<br />Tu cupo está reservado';
+        succSubtitle.innerHTML = `Recibimos tu pago de <strong>$${paidAmount}.00 USD</strong>. Tu entrada para el <strong>${friendlyDate(option)}</strong> está confirmada y no tienes saldo pendiente.`;
+      } else {
+        remainingBox.style.display = 'block';
+        document.getElementById('succ-remaining-amount').textContent = `$${remaining}.00 USD`;
+        succPassBadge.textContent = `Abono de $${paidAmount} USD recibido`;
+        succTitle.innerHTML = '¡Abono recibido!<br />Tu cupo está reservado';
+        succSubtitle.innerHTML = `Recibimos tu abono de <strong>$${paidAmount}.00 USD</strong>. Tu cupo para el <strong>${friendlyDate(option)}</strong> está reservado. El saldo de <strong>$${remaining}.00 USD</strong> se paga el día de la sesión.`;
+      }
+
+      const succWaBtn = document.getElementById('succ-wa-btn');
+      const succMsg = encodeURIComponent(`Hola Benjamín, acabo de completar mi pago de $${paidAmount} USD para la sesión de Terapia de Sonido (${friendlyDate(option)}) a nombre de ${leadData.name}.${ref ? ' Referencia: ' + ref : ''}`);
+      succWaBtn.href = `https://wa.me/?text=${succMsg}`;
+
+      document.title = 'Pago completado — Terapia de Sonido Grupal';
+      succCard.scrollIntoView({ behavior: fromReload ? 'auto' : 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>
