@@ -45,7 +45,6 @@ module.exports = async function handler(req, res) {
 
     // Diccionario de montos permitidos para validar seguridad
     const ALLOWED_AMOUNTS = {
-      100: { usd: 1, label: 'PAGO DE PRUEBA ($1 USD)', plan: 'prueba_1usd' }, // opción temporal para probar con tarjeta real
       3000: { usd: 30, label: 'Abono Inicial ($30 USD)', plan: 'abono_inicial' },
       5000: { usd: 50, label: 'Abono Parcial ($50 USD)', plan: 'abono_parcial' },
       9000: { usd: 90, label: 'Entrada General ($90 USD)', plan: 'pago_completo' }
@@ -55,7 +54,7 @@ module.exports = async function handler(req, res) {
     const requestedNum = parseInt(amount, 10);
     if (ALLOWED_AMOUNTS[requestedNum]) {
       chargeAmount = requestedNum;
-    } else if ([1, 30, 50, 90].includes(requestedNum)) {
+    } else if ([30, 50, 90].includes(requestedNum)) {
       chargeAmount = requestedNum * 100;
     }
 

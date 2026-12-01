@@ -1236,19 +1236,6 @@
             </div>
           </div>
 
-          <!-- Opción temporal: prueba real de $1 -->
-          <div class="deposit-option-card" id="card-dep-1" data-amount="1">
-            <div>
-              <span class="card-top-tag">Prueba real</span>
-              <div class="card-price-display" id="card-dep-1-price">
-                $1 <span class="card-price-currency">USD</span>
-              </div>
-            </div>
-            <div class="card-balance-note" id="card-dep-1-note">
-              Pago de prueba con tarjeta real · No reserva cupo
-            </div>
-          </div>
-
         </div>
       </div>
 
@@ -1588,8 +1575,7 @@
     // Parse deposit amount from URL or stored lead
     let rawDeposit = params.get('deposit') || storedLead.deposit || '90';
     let initialDeposit = 90;
-    if (rawDeposit.toString().trim() === '1') initialDeposit = 1;
-    else if (rawDeposit.toString().includes('30')) initialDeposit = 30;
+    if (rawDeposit.toString().includes('30')) initialDeposit = 30;
     else if (rawDeposit.toString().includes('50')) initialDeposit = 50;
     else if (rawDeposit.toString().includes('90')) initialDeposit = 90;
     else initialDeposit = 90;
@@ -1737,7 +1723,7 @@
       }
 
       let nextDeposit = requestedDeposit !== undefined ? requestedDeposit : currentDeposit;
-      if (![1, 30, 50, 90].includes(nextDeposit)) nextDeposit = 90;
+      if (![30, 50, 90].includes(nextDeposit)) nextDeposit = 90;
 
       updateDepositUI(nextDeposit);
     }
